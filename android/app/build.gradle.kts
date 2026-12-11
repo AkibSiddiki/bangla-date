@@ -62,3 +62,18 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+tasks.matching { it.name == "assembleRelease" }.configureEach {
+    doLast {
+        val versionName = android.defaultConfig.versionName ?: "1.0.0"
+        val apkDir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
+        val flutterApkDir = layout.buildDirectory.dir("outputs/flutter-apk").get().asFile
+        val sourceApk = File(apkDir, "app-release.apk")
+        if (sourceApk.exists()) {
+            flutterApkDir.mkdirs()
+            val versionedApk = File(flutterApkDir, "bangla-date-v$versionName.apk")
+            sourceApk.copyTo(versionedApk, overwrite = true)
+            println("Created versioned APK: ${versionedApk.absolutePath}")
+        }
+    }
+}

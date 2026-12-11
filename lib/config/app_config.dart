@@ -4,5 +4,5 @@
 /// `flutter build apk --release --dart-define=GITHUB_REPO=your-user/your-repo`
 const String githubRepo = String.fromEnvironment(
   'GITHUB_REPO',
-  defaultValue: 'OWNER/REPO',
+  defaultValue: 'AkibSiddiki/bangla-date',
 );
