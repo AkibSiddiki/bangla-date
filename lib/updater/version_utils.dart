@@ -6,13 +6,10 @@ class SemanticVersion implements Comparable<SemanticVersion> {
   final int minor;
   final int patch;
 
-  /// Parses version strings such as "v1.2.3", "1.2.3", "v1.2", or "1.2.3+4".
+  /// Parses version strings such as "v1.2.3", "v.1.2.3", "1.2.3", "v1.2", or "1.2.3+4".
   /// Returns `null` if the string does not contain a valid numeric version.
   static SemanticVersion? tryParse(String raw) {
-    var cleaned = raw.trim();
-    if (cleaned.startsWith('v') || cleaned.startsWith('V')) {
-      cleaned = cleaned.substring(1);
-    }
+    var cleaned = raw.trim().replaceFirst(RegExp(r'^[vV]\.?'), '');
     // Strip build metadata (+...) and pre-release (-...) for base comparison.
     final plusIndex = cleaned.indexOf('+');
     if (plusIndex != -1) {

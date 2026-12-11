@@ -12,7 +12,7 @@ enum _UpdateStage {
   error,
 }
 
-/// Non-dismissible modal dialog that enforces a mandatory app update.
+/// Modal dialog that offers an optional app update.
 class ForceUpdateDialog extends StatefulWidget {
   const ForceUpdateDialog({
     super.key,
@@ -36,7 +36,7 @@ class ForceUpdateDialog extends StatefulWidget {
   }) {
     return showDialog<void>(
       context: context,
-      barrierDismissible: false,
+      barrierDismissible: true,
       builder: (_) => ForceUpdateDialog(
         release: release,
         updatesDir: updatesDir,
@@ -170,16 +170,18 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
         ? widget.release.tagName
         : 'v${widget.release.tagName}';
 
+    final isDownloading = _stage == _UpdateStage.downloading;
+
     return PopScope(
-      canPop: false,
+      canPop: !isDownloading,
       child: AlertDialog(
-        title: const Text('Update Required'),
+        title: const Text('Update Available'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'A new version ($displayTag) is available. Please update to continue.',
+              'A new version ($displayTag) is available. Would you like to update now?',
             ),
             if (_stage == _UpdateStage.downloading) ...[
               const SizedBox(height: 16),
@@ -218,6 +220,11 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
           ],
         ),
         actions: [
+          if (!isDownloading)
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Later'),
+            ),
           if (_stage == _UpdateStage.idle)
             FilledButton(
               onPressed: _onUpdatePressed,

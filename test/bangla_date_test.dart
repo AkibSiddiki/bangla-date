@@ -8,6 +8,7 @@ void main() {
       expect(date.day, 26);
       expect(date.monthIndex, 7);
       expect(date.monthName, 'অগ্রহায়ণ');
+      expect(date.seasonName, 'হেমন্ত');
       expect(date.year, 1433);
       expect(date.formatted, '২৬ অগ্রহায়ণ ১৪৩৩');
     });
@@ -43,6 +44,28 @@ void main() {
       expect(BanglaDate.isGregorianLeapYear(2000), isTrue);
       expect(BanglaDate.isGregorianLeapYear(1900), isFalse);
       expect(BanglaDate.isGregorianLeapYear(2026), isFalse);
+    });
+
+    test('round-trips toGregorian and fromGregorian across leap and non-leap years', () {
+      final samples = <DateTime>[
+        DateTime(2024, 2, 29),
+        DateTime(2024, 3, 14),
+        DateTime(2024, 3, 15),
+        DateTime(2024, 4, 14),
+        DateTime(2026, 12, 11),
+        DateTime(2027, 3, 14),
+        DateTime(2027, 3, 15),
+      ];
+
+      for (final g in samples) {
+        final b = BanglaDate.fromGregorian(g);
+        final roundTrip = BanglaDate.toGregorian(b.year, b.monthIndex, b.day);
+        expect(roundTrip, g);
+      }
+
+      expect(BanglaDate.daysInMonth(1430, 10), 30); // Falgun 2024 (leap)
+      expect(BanglaDate.daysInMonth(1433, 10), 29); // Falgun 2027 (non-leap)
+      expect(BanglaDate.weekdayName(DateTime(2026, 12, 11)), 'শুক্রবার');
     });
   });
 }
